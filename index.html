@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>В Новый Год у Романят</title>
+  <style>
+    :root { color-scheme: light; --ink:#20242c; --muted:#596579; --line:#e1e8e5; --accent:#9d1f32; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink);
+      background-color:#0d463b;
+      background-image:
+        radial-gradient(circle at 12% 18%, #ffffffd9 0 1px, transparent 2px),
+        radial-gradient(circle at 78% 24%, #ffffffc9 0 2px, transparent 3px),
+        radial-gradient(circle at 36% 72%, #ffffffc9 0 1px, transparent 2px),
+        radial-gradient(circle at 88% 83%, #ffffffd9 0 2px, transparent 3px),
+        radial-gradient(ellipse at 50% 0%, #26785c 0%, transparent 60%),
+        linear-gradient(145deg,#092f2b 0%,#14513e 48%,#092e2d 100%);
+      background-size:170px 170px,230px 230px,190px 190px,250px 250px,auto,auto; }
+    .snowfall { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:3; }
+    .snowflake { position:absolute; top:-12vh; left:var(--left); color:#fff; opacity:var(--opacity);
+      font-size:var(--size); text-shadow:0 0 8px #ffffffa8;
+      animation: snowfall var(--duration) linear var(--delay) infinite;
+      will-change:transform; }
+    @keyframes snowfall {
+      0% { transform:translate3d(0,-12vh,0) rotate(0deg); }
+      100% { transform:translate3d(var(--drift),112vh,0) rotate(360deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .snowflake { animation-duration:40s; opacity:.25; }
+    }
+    main { position:relative; z-index:2; width:min(100%,490px); background:#fffaf0f2; border:1px solid #f2dfb8;
+      border-radius:26px; padding:30px; box-shadow:0 22px 70px #001b1780; backdrop-filter:blur(5px); }
+    main::before { content:"✦  ❄  ✧  ❄  ✦"; display:block; margin:-5px 0 16px; text-align:center;
+      color:#b58b3c; letter-spacing:7px; font-size:17px; }
+    h1 { margin:0 0 12px; font-size:clamp(25px,6vw,32px); line-height:1.25; text-align:center; letter-spacing:-.5px; color:#8f1e2e }
+    .sub { margin:0 0 28px; color:var(--muted); text-align:center; line-height:1.5 }
+    label { display:block; margin:0 0 8px; font-size:14px; font-weight:650 }
+    input { width:100%; padding:15px 14px; border:1px solid #cfd4dc; border-radius:12px;
+      font:inherit; font-size:16px; outline:none; }
+    input:focus { border-color:#68758a; box-shadow:0 0 0 3px #68758a20 }
+    button { width:100%; margin-top:14px; border:0; border-radius:12px; padding:16px;
+      color:white; background:var(--accent); font:inherit; font-weight:700; font-size:16px; cursor:pointer }
+    button:disabled { opacity:.55; cursor:wait }
+    #status { min-height:24px; margin:14px 0 0; color:var(--muted); text-align:center; font-size:14px }
+    #result { display:none; margin-top:22px; padding:22px 14px; border:1px solid var(--line);
+      border-radius:16px; text-align:center; background:#fafbfc }
+    #result small { display:block; color:var(--muted); margin-bottom:8px }
+    #name { font-size:24px; font-weight:750; overflow-wrap:anywhere }
+    .foot { margin:24px 0 0; color:#89909c; text-align:center; font-size:12px; line-height:1.5 }
+  </style>
+</head>
+<body>
+  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+  <main>
+    <h1>В Новый Год у Романят соберутся 17 козлят<br>Все друг друга поздравляют и подарки получают.</h1>
+    <p class="sub">Введите свой номер телефона, чтобы узнать выпавшее имя.</p>
+    <form id="form">
+      <label for="phone">Номер телефона</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel"
+        placeholder="+7 900 000-00-00" required maxlength="24">
+      <button id="submit" type="submit">Показать имя</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="result" aria-live="polite">
+      <small>Тебе выпало имя</small>
+      <div id="name"></div>
+    </section>
+    <p class="foot">Один номер — одна попытка. Результат доступен только участнику.</p>
+  </main>
+
+  <!-- Перед публикацией укажите URL и anon key своего проекта Supabase. -->
+  <script>
+    // Decorative snowfall: no external libraries or images required.
+    const snow = document.getElementById("snowfall");
+    const flakeSymbols = ["❄", "❅", "❆", "·"];
+    for (let i = 0; i < 42; i++) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.textContent = flakeSymbols[Math.floor(Math.random() * flakeSymbols.length)];
+      flake.style.setProperty("--left", `${Math.random() * 100}%`);
+      flake.style.setProperty("--size", `${8 + Math.random() * 17}px`);
+      flake.style.setProperty("--opacity", `${0.35 + Math.random() * 0.55}`);
+      flake.style.setProperty("--duration", `${9 + Math.random() * 15}s`);
+      flake.style.setProperty("--delay", `${-Math.random() * 24}s`);
+      flake.style.setProperty("--drift", `${-65 + Math.random() * 130}px`);
+      snow.appendChild(flake);
+    }
+
+    const SUPABASE_URL = "https://njgptdrbywsoqkigerbq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_2G50chftClVyLN9VQrG2fg_1NiUtoOM";
+
+    const form = document.getElementById("form");
+    const phoneInput = document.getElementById("phone");
+    const button = document.getElementById("submit");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const nameBox = document.getElementById("name");
+
+    function normalizePhone(value) {
+      let digits = value.replace(/\D/g, "");
+      if (digits.length === 11 && digits.startsWith("8")) digits = "7" + digits.slice(1);
+      if (digits.length === 10) digits = "7" + digits;
+      return digits;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      result.style.display = "none";
+      const phone = normalizePhone(phoneInput.value);
+      if (!/^7\d{10}$/.test(phone)) {
+        status.textContent = "Проверьте номер: нужен российский номер из 11 цифр.";
+        return;
+      }
+      if (SUPABASE_URL.includes("ВСТАВЬТЕ_") || SUPABASE_ANON_KEY.includes("ВСТАВЬТЕ_")) {
+        status.textContent = "Сервис ещё не подключён к базе данных. Нужна настройка Supabase.";
+        return;
+      }
+      button.disabled = true;
+      status.textContent = "Проверяем номер…";
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reveal_name`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ p_phone: phone })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message = data.message || data.details || "";
+          if (message.includes("ALREADY_USED")) status.textContent = "Этот номер уже использовал свою попытку.";
+          else if (message.includes("NOT_ALLOWED")) status.textContent = "Такого номера нет в списке участников.";
+          else status.textContent = "Не удалось получить результат. Попробуйте позже.";
+          return;
+        }
+        const assignedName = typeof data === "string" ? data : data.assigned_name;
+        if (!assignedName) throw new Error("Empty result");
+        nameBox.textContent = assignedName;
+        result.style.display = "block";
+        status.textContent = "";
+        form.querySelector("input").disabled = true;
+        button.disabled = true;
+      } catch (error) {
+        status.textContent = "Ошибка соединения. Проверьте интернет и попробуйте ещё раз.";
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
